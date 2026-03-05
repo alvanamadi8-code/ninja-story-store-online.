@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ninja Story Empire</title>
+
+<script src="https://js.paystack.co/v1/inline.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f4f4f4;
+}
+
+/* HEADER */
+header{
+    background:#131921;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-weight:bold;
+    color:#ff9900;
+    font-size:20px;
+}
+
+header input{
+    padding:8px;
+    width:40%;
+}
+
+.cart-icon{
+    cursor:pointer;
+    font-size:18px;
+}
+
+/* HERO */
+.hero{
+    background:linear-gradient(to right,#232f3e,#37475a);
+    color:white;
+    text-align:center;
+    padding:50px;
+}
+
+/* PRODUCTS */
+.products{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    padding:20px;
+    justify-content:center;
+}
+
+.card{
+    background:white;
+    width:220px;
+    padding:15px;
+    border-radius:8px;
+    box-shadow:0 3px 8px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:scale(1.05);
+}
+
+.card img{
+    width:100%;
+    height:250px;
+    object-fit:cover;
+}
+
+.card button{
+    background:#ffd814;
+    border:none;
+    padding:8px;
+    width:100%;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+/* CART */
+.cart-sidebar{
+    position:fixed;
+    right:-350px;
+    top:0;
+    width:300px;
+    height:100%;
+    background:white;
+    padding:20px;
+    transition:0.3s;
+    box-shadow:-3px 0 10px rgba(0,0,0,0.2);
+    overflow:auto;
+}
+
+.cart-sidebar.active{
+    right:0;
+}
+
+/* ADMIN + AI */
+.admin, .ai{
+    background:white;
+    padding:20px;
+    margin:20px;
+    border-radius:8px;
+}
+
+button{
+    cursor:pointer;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    background:#131921;
+    color:white;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <div class="logo">NINJA STORY</div>
+    <input type="text" placeholder="Search comics...">
+    <div class="cart-icon" onclick="toggleCart()">🛒 <span id="cart-count">0</span></div>
+</header>
+
+<section class="hero">
+    <h1>Legendary Comics by Blade</h1>
+    <p>Build Your Collection.</p>
+</section>
+
+<section class="products" id="product-list"></section>
+
+<!-- CART -->
+<div class="cart-sidebar" id="cart">
+    <h2>Your Cart</h2>
+    <div id="cart-items"></div>
+    <h3>Total: ₦<span id="total">0</span></h3>
+    <button onclick="payWithPaystack()">Checkout</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<section class="admin">
+    <h2>Admin Panel</h2>
+    <input type="text" id="comic-name" placeholder="Comic Title">
+    <input type="number" id="comic-price" placeholder="Price">
+    <input type="text" id="comic-image" placeholder="Image URL">
+    <button onclick="addComic()">Add Comic</button>
+</section>
+
+<!-- AI IDEA GENERATOR -->
+<section class="ai">
+    <h2>AI Comic Idea Generator</h2>
+    <button onclick="generateIdea()">Generate Idea</button>
+    <p id="idea-output"></p>
+</section>
+
+<footer>
+© 2026 Ninja Story Empire | Built by Blade
+</footer>
+
+<script>
+let comics = [
+    {name:"Ninja Rise", price:3500, image:"https://via.placeholder.com/200x250"},
+    {name:"Shadow War", price:4000, image:"https://via.placeholder.com/200x250"}
+];
+
+let cart = [];
+
+function displayComics(){
+    const list = document.getElementById("product-list");
+    list.innerHTML="";
+    comics.forEach((comic,index)=>{
+        list.innerHTML += `
+        <div class="card">
+            <img src="${comic.image}">
+            <h3>${comic.name}</h3>
+            <p>₦${comic.price}</p>
+            <button onclick="addToCart(${index})">Add to Cart</button>
+        </div>`;
+    });
+}
+
+function addToCart(index){
+    cart.push(comics[index]);
+    updateCart();
+}
+
+function updateCart(){
+    document.getElementById("cart-count").innerText = cart.length;
+    const items=document.getElementById("cart-items");
+    items.innerHTML="";
+    let total=0;
+    cart.forEach(item=>{
+        total+=item.price;
+        items.innerHTML+=`<p>${item.name} - ₦${item.price}</p>`;
+    });
+    document.getElementById("total").innerText=total;
+}
+
+function toggleCart(){
+    document.getElementById("cart").classList.toggle("active");
+}
+
+function payWithPaystack(){
+    let total=cart.reduce((sum,item)=>sum+item.price,0);
+    if(total===0){
+        alert("Cart is empty!");
+        return;
+    }
+    let handler = PaystackPop.setup({
+        key: 'YOUR_PUBLIC_KEY',
+        email: 'customer@email.com',
+        amount: total * 100,
+        currency: "NGN",
+        callback: function(response){
+            alert("Payment successful!");
+            cart=[];
+            updateCart();
+        }
+    });
+    handler.openIframe();
+}
+
+function addComic(){
+    const name=document.getElementById("comic-name").value;
+    const price=document.getElementById("comic-price").value;
+    const image=document.getElementById("comic-image").value;
+    comics.push({name,price:parseInt(price),image});
+    displayComics();
+}
+
+function generateIdea(){
+    const ideas=[
+        "A ninja discovers Lagos is secretly ruled by shadow spirits.",
+        "A warrior unlocks forbidden ancestral powers.",
+        "An AI samurai fights digital demons in Neo Africa.",
+        "A villain steals memories instead of lives."
+    ];
+    document.getElementById("idea-output").innerText =
+        ideas[Math.floor(Math.random()*ideas.length)];
+}
+
+displayComics();
+</script>
+
+</body>
+</html>
